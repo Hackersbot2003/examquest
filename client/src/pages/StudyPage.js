@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 import toast from 'react-hot-toast';
 
 export default function StudyPage() {
@@ -11,7 +11,7 @@ export default function StudyPage() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    axios.get('/api/upload/materials')
+    api.get('/api/upload/materials')
       .then(res => {
         setData(res.data);
         // Open first subject by default

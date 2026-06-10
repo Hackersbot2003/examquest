@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 
 const AuthContext = createContext();
 
@@ -8,11 +8,11 @@ export const AuthProvider = ({ children }) => {
   const [isAdmin, setIsAdmin] = useState(!!localStorage.getItem('gate_token'));
 
   const login = async (username, password) => {
-    const res = await axios.post('/api/auth/login', { username, password });
+    const res = await api.post('/api/auth/login', { username, password });
     setToken(res.data.token);
     setIsAdmin(true);
     localStorage.setItem('gate_token', res.data.token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
+    api.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
     return res.data;
   };
 
@@ -20,12 +20,12 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setIsAdmin(false);
     localStorage.removeItem('gate_token');
-    delete axios.defaults.headers.common['Authorization'];
+    delete api.defaults.headers.common['Authorization'];
   };
 
   useEffect(() => {
     if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     }
   }, [token]);
 

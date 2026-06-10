@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../utils/api';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, RadarChart, Radar, PolarGrid, PolarAngleAxis
@@ -14,7 +14,7 @@ export default function DashboardPage() {
   const [activeSubject, setActiveSubject] = useState(null);
 
   useEffect(() => {
-    axios.get('/api/analytics/dashboard')
+    api.get('/api/analytics/dashboard')
       .then(res => {
         setData(res.data);
         if (res.data.subjects?.length) setActiveSubject(res.data.subjects[0].subject);

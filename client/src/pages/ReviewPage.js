@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../utils/api';
 import toast from 'react-hot-toast';
 
 // ─── AI Explanation Engine — tries multiple APIs ──────────────────────
@@ -134,7 +134,7 @@ export default function ReviewPage() {
     const fetch = async () => {
       try {
         setLoading(true);
-        const res = await axios.get(`/api/attempts/review/${examId}`);
+        const res = await api.get(`/api/attempts/review/${examId}`);
         const att = res.data;
         setAttempt(att);
 
@@ -201,7 +201,7 @@ export default function ReviewPage() {
     if (!window.confirm('Start a new attempt? Answers and timer reset. Notes preserved.')) return;
     try {
       setRetesting(true);
-      await axios.post('/api/attempts/retest', { examId, examType: type, subject, topic, year });
+      await api.post('/api/attempts/retest', { examId, examType: type, subject, topic, year });
       toast.success('New attempt started!');
       navigate(`/exam/${type}/${id}`);
     } catch {
@@ -213,7 +213,7 @@ export default function ReviewPage() {
   const saveNote = async (qid, note) => {
     setNotes(prev => ({ ...prev, [qid]: note }));
     if (!attempt) return;
-    axios.patch(`/api/attempts/${attempt._id}/note/${qid}`, { note }).catch(() => {});
+    api.patch(`/api/attempts/${attempt._id}/note/${qid}`, { note }).catch(() => {});
   };
 
   const fmt = (s) => {

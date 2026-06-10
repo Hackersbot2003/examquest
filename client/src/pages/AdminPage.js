@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+
+import api from '../utils/api';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
@@ -28,9 +29,9 @@ export default function AdminPage() {
   const fetchAll = async () => {
     try {
       const [fm, tw, mats] = await Promise.all([
-        axios.get('/api/exams/fullmock'),
-        axios.get('/api/exams/topicwise'),
-        axios.get('/api/upload/materials'),
+        api.get('/api/exams/fullmock'),
+        api.get('/api/exams/topicwise'),
+        api.get('/api/upload/materials'),
       ]);
       setFullmockPapers(fm.data);
       setTopicPapers(tw.data);
@@ -52,7 +53,7 @@ export default function AdminPage() {
       const questions = Array.isArray(json) ? json : json.questions;
       if (!questions) throw new Error('JSON must be array or {questions:[]}');
       const tagged = questions.map(q => ({ ...q, paperType: questionTab }));
-      const res = await axios.post('/api/questions/upload', { questions: tagged });
+      const res = await api.post('/api/questions/upload', { questions: tagged });
       toast.success(res.data.message);
       qFileRef.current.value = '';
       fetchAll();
@@ -70,7 +71,7 @@ export default function AdminPage() {
       setUploading(true);
       const formData = new FormData();
       formData.append('image', file);
-      const res = await axios.post('/api/upload/image', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const res = await api.post('/api/upload/image', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
       setImageUrl(res.data.url);
       toast.success('Image uploaded! URL copied below.');
       imgFileRef.current.value = '';
@@ -96,7 +97,7 @@ export default function AdminPage() {
       const formData = new FormData();
       formData.append('pdf', file);
       Object.entries(pdfForm).forEach(([k, v]) => formData.append(k, v));
-      const res = await axios.post('/api/upload/pdf', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const res = await api.post('/api/upload/pdf', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
       toast.success('PDF uploaded to Google Drive!');
       pdfFileRef.current.value = '';
       setPdfForm({ subject: '', topic: '', subtopic: '', title: '', description: '' });
@@ -108,19 +109,19 @@ export default function AdminPage() {
 
   const deleteYear = async (year) => {
     if (!window.confirm(`Delete GATE ${year}?`)) return;
-    await axios.delete(`/api/questions/fullmock/${year}`).then(r => { toast.success(r.data.message); fetchAll(); }).catch(() => toast.error('Failed'));
+    await api.delete(`/api/questions/fullmock/${year}`).then(r => { toast.success(r.data.message); fetchAll(); }).catch(() => toast.error('Failed'));
   };
   const deleteSubject = async (subject) => {
     if (!window.confirm(`Delete all topic-wise questions for "${subject}"?`)) return;
-    await axios.delete(`/api/questions/subject/${encodeURIComponent(subject)}`).then(r => { toast.success(r.data.message); fetchAll(); }).catch(() => toast.error('Failed'));
+    await api.delete(`/api/questions/subject/${encodeURIComponent(subject)}`).then(r => { toast.success(r.data.message); fetchAll(); }).catch(() => toast.error('Failed'));
   };
   const deleteTopic = async (subject, topic) => {
     if (!window.confirm(`Delete topic "${topic}"?`)) return;
-    await axios.delete(`/api/questions/topicwise/${encodeURIComponent(subject)}/${encodeURIComponent(topic)}`).then(r => { toast.success(r.data.message); fetchAll(); }).catch(() => toast.error('Failed'));
+    await api.delete(`/api/questions/topicwise/${encodeURIComponent(subject)}/${encodeURIComponent(topic)}`).then(r => { toast.success(r.data.message); fetchAll(); }).catch(() => toast.error('Failed'));
   };
   const deleteMaterial = async (id) => {
     if (!window.confirm('Delete this study material?')) return;
-    await axios.delete(`/api/upload/materials/${id}`).then(() => { toast.success('Deleted'); fetchAll(); }).catch(() => toast.error('Failed'));
+    await api.delete(`/api/upload/materials/${id}`).then(() => { toast.success('Deleted'); fetchAll(); }).catch(() => toast.error('Failed'));
   };
 
   const tabLabels = { questions: 'Questions JSON', images: 'Question Images', pdfs: 'Study PDFs', manage: 'Manage' };

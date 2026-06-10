@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../utils/api';
 import toast from 'react-hot-toast';
 
 export default function ExamsPage() {
@@ -17,8 +17,8 @@ export default function ExamsPage() {
       try {
         setLoading(true);
         const [fm, tw] = await Promise.all([
-          axios.get('/api/exams/fullmock'),
-          axios.get('/api/exams/topicwise'),
+          api.get('/api/exams/fullmock'),
+          api.get('/api/exams/topicwise'),
         ]);
         setFullmock(fm.data);
         setTopicwise(tw.data);
@@ -32,8 +32,8 @@ export default function ExamsPage() {
         ];
         if (allIds.length) {
           const [og, sub] = await Promise.all([
-            axios.post('/api/attempts/status-batch', { examIds: allIds }),
-            axios.post('/api/attempts/submitted-batch', { examIds: allIds }),
+            api.post('/api/attempts/status-batch', { examIds: allIds }),
+            api.post('/api/attempts/submitted-batch', { examIds: allIds }),
           ]);
           setOngoingMap(og.data);
           setSubmittedMap(sub.data);

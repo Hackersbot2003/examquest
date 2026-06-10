@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../utils/api';
 import toast from 'react-hot-toast';
 
 // Dynamic timer: 65 questions = 3hr, scale proportionally
@@ -47,12 +47,12 @@ export default function ExamPage() {
       try {
         setLoading(true);
         let qRes;
-        if (type === 'fullmock') qRes = await axios.get(`/api/questions/fullmock/${year}`);
-        else qRes = await axios.get(`/api/questions/topicwise/${encodeURIComponent(subject)}/${encodeURIComponent(topic)}`);
+        if (type === 'fullmock') qRes = await api.get(`/api/questions/fullmock/${year}`);
+        else qRes = await api.get(`/api/questions/topicwise/${encodeURIComponent(subject)}/${encodeURIComponent(topic)}`);
         const qs = qRes.data;
         setQuestions(qs);
 
-        const attRes = await axios.post('/api/attempts/start', { examId, examType: type, subject, topic, year });
+        const attRes = await api.post('/api/attempts/start', { examId, examType: type, subject, topic, year });
         const { attempt: att, resumed: isResumed } = attRes.data;
         setAttempt(att);
         setResumed(isResumed);
@@ -142,7 +142,7 @@ export default function ExamPage() {
     try {
       const q = qs[current];
       if (q) {
-        await axios.patch(`/api/attempts/${att._id}/question/${q._id}`, {
+        await api.patch(`/api/attempts/${att._id}/question/${q._id}`, {
           answer: answersRef.current[q._id] || null,
           timeSpent: qTimesRef.current[q._id] || 0
         });
@@ -150,7 +150,7 @@ export default function ExamPage() {
       const elapsed = type === 'fullmock'
         ? calcDuration(qs.length) - (globalTime || 0)
         : Object.values(qTimesRef.current).reduce((a, b) => a + b, 0);
-      await axios.patch(`/api/attempts/${att._id}/progress`, { lastQuestionIndex: current, elapsedTime: elapsed });
+      await api.patch(`/api/attempts/${att._id}/progress`, { lastQuestionIndex: current, elapsedTime: elapsed });
     } catch {}
   }, [current, type, globalTime, questions]);
 
@@ -159,11 +159,11 @@ export default function ExamPage() {
     if (!attempt || idx < 0 || idx >= questions.length) return;
     const q = questions[current];
     if (q) {
-      await axios.patch(`/api/attempts/${attempt._id}/question/${q._id}`, {
+      await api.patch(`/api/attempts/${attempt._id}/question/${q._id}`, {
         answer: answersRef.current[q._id] || null,
         timeSpent: qTimesRef.current[q._id] || 0
       }).catch(() => {});
-      await axios.patch(`/api/attempts/${attempt._id}/progress`, {
+      await api.patch(`/api/attempts/${attempt._id}/progress`, {
         lastQuestionIndex: idx,
         elapsedTime: type === 'fullmock' ? calcDuration(questions.length) - (globalTime || 0) : Object.values(qTimesRef.current).reduce((a, b) => a + b, 0)
       }).catch(() => {});
@@ -178,7 +178,7 @@ export default function ExamPage() {
   const saveNote = async (qid, note) => {
     setNotes(prev => ({ ...prev, [qid]: note }));
     if (!attempt) return;
-    axios.patch(`/api/attempts/${attempt._id}/note/${qid}`, { note }).catch(() => {});
+    api.patch(`/api/attempts/${attempt._id}/note/${qid}`, { note }).catch(() => {});
   };
 
   // ─── Submit ───────────────────────────────────────────────────────────
@@ -190,7 +190,7 @@ export default function ExamPage() {
 
     try {
       await Promise.all(questions.map(q =>
-        axios.patch(`/api/attempts/${attempt._id}/question/${q._id}`, {
+        api.patch(`/api/attempts/${attempt._id}/question/${q._id}`, {
           answer: answersRef.current[q._id] || null,
           timeSpent: qTimesRef.current[q._id] || 0
         }).catch(() => {})
@@ -199,7 +199,7 @@ export default function ExamPage() {
       const elapsed = type === 'fullmock'
         ? calcDuration(questions.length) - (globalTime || 0)
         : Object.values(qTimesRef.current).reduce((a, b) => a + b, 0);
-      await axios.post(`/api/attempts/${attempt._id}/submit`, { totalTime: elapsed });
+      await api.post(`/api/attempts/${attempt._id}/submit`, { totalTime: elapsed });
       toast.success('Exam submitted!');
       navigate(`/review/${type}/${id}`);
     } catch {
