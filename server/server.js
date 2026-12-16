@@ -18,9 +18,51 @@ const app = express();
 app.use(cors({ origin: '*', credentials: true }));
 app.use(express.json({ limit: '50mb' }));
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ MongoDB connected'))
-  .catch(err => console.error('MongoDB error:', err));
+// ── MongoDB connection ─────────────────────────────────────
+let lastDbError = null;
+
+if (!process.env.MONGO_URI) {
+  lastDbError = 'MONGO_URI is not set. Add it in your server .env or in Render → Environment.';
+  console.error('❌', lastDbError);
+} else {
+  mongoose
+    .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000 })
+    .then(() => {
+      lastDbError = null;
+      console.log('✅ MongoDB connected');
+    })
+    .catch((err) => {
+      lastDbError = err.message;
+      console.error('❌ MongoDB connection failed:', err.message);
+    });
+}
+
+mongoose.connection.on('disconnected', () => console.warn('⚠️ MongoDB disconnected'));
+mongoose.connection.on('connected', () => { lastDbError = null; });
+
+// Health check: open https://YOUR-BACKEND/api/health in a browser
+app.get('/api/health', (req, res) => {
+  const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+  res.json({
+    server: 'ok',
+    mongo: states[mongoose.connection.readyState],
+    mongoError: lastDbError,
+  });
+});
+
+// Fail fast with a clear message if the DB is down (instead of a 10s buffering timeout)
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health') return next();
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      message:
+        'Database not connected. ' +
+        (lastDbError || 'Still connecting, try again in a few seconds.') +
+        ' Check MONGO_URI and MongoDB Atlas Network Access (allow 0.0.0.0/0).',
+    });
+  }
+  next();
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/questions', questionRoutes);
