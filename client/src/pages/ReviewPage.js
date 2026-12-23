@@ -8,7 +8,7 @@ const AI_APIS = [
   {
     name: 'Groq',
     fn: async (question, correct, subject, topic) => {
-      const GROQ_KEY = process.env.REACT_APP_GROQ_API_KEY;
+      const GROQ_KEY = process.env.GROQ_API_KEY;
       if (!GROQ_KEY) throw new Error('No Groq key');
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -27,7 +27,7 @@ const AI_APIS = [
   {
     name: 'Gemini',
     fn: async (question, correct, subject, topic) => {
-      const GEMINI_KEY = process.env.REACT_APP_GEMINI_API_KEY;
+      const GEMINI_KEY = process.env.GEMINI_API_KEY;
       if (!GEMINI_KEY) throw new Error('No Gemini key');
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_KEY}`, {
         method: 'POST',
@@ -42,7 +42,7 @@ const AI_APIS = [
   {
     name: 'OpenAI',
     fn: async (question, correct, subject, topic) => {
-      const OAI_KEY = process.env.REACT_APP_OPENAI_API_KEY;
+      const OAI_KEY = process.env.OPENAI_API_KEY;
       if (!OAI_KEY) throw new Error('No OpenAI key');
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
