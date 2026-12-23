@@ -3,7 +3,7 @@ import axios from 'axios';
 // Backend URL: set REACT_APP_API_URL in your host (Vercel/Netlify/etc.) or client/.env.
 // Falls back to your Render backend. For local backend use: http://localhost:5000
 const BASE_URL =
-  process.env.REACT_APP_API_URL || 'https://examquest-e7gp.onrender.com';
+  process.env.API_URL ;
 
 const api = axios.create({
   baseURL: BASE_URL,
