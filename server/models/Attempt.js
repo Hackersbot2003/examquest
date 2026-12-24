@@ -6,7 +6,9 @@ const questionAttemptSchema = new mongoose.Schema({
   isCorrect: { type: Boolean, default: null },
   marksAwarded: { type: Number, default: 0 },
   timeSpent: { type: Number, default: 0 },
-  note: { type: String, default: '' }
+  note: { type: String, default: '' },
+  questionImage: { type: String, default: null },
+  noteImage: { type: String, default: null },
 });
 
 const attemptSchema = new mongoose.Schema({
@@ -17,13 +19,13 @@ const attemptSchema = new mongoose.Schema({
   year: Number,
   attemptNumber: { type: Number, default: 1 },
   questions: [questionAttemptSchema],
-  lastQuestionIndex: { type: Number, default: 0 },   // ← resume position
+  lastQuestionIndex: { type: Number, default: 0 },
   totalMarks: { type: Number, default: 0 },
   totalCorrect: { type: Number, default: 0 },
   totalWrong: { type: Number, default: 0 },
   totalAttempted: { type: Number, default: 0 },
   totalTime: { type: Number, default: 0 },
-  elapsedTime: { type: Number, default: 0 },          // ← time already spent (for resume)
+  elapsedTime: { type: Number, default: 0 },
   status: { type: String, enum: ['ongoing', 'submitted'], default: 'ongoing' },
   submittedAt: Date
 }, { timestamps: true });

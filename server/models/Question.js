@@ -3,11 +3,11 @@ const mongoose = require('mongoose');
 const questionSchema = new mongoose.Schema({
   subject: { type: String, required: true, trim: true },
   topic: { type: String, required: true, trim: true },
-  year: { type: Number },
+  year: { type: Number, default: null },
   paperType: { type: String, enum: ['fullmock', 'topicwise'], required: true },
-  type: { type: String, enum: ['MCQ', 'NAT'], required: true },
+  type: { type: String, enum: ['MCQ','MSQ', 'NAT'], required: true },
   question: { type: String, required: true },
-  image: { type: String, default: "null" },   // ← image URL (optional)
+  image: { type: String, default: null },
   options: [String],
   correct: { type: String, required: true },
   marks: { type: Number, default: 1 },

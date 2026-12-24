@@ -6,7 +6,7 @@ const Question = require('../models/Question');
 router.get('/fullmock', async (req, res) => {
   try {
     const years = await Question.distinct('year', { paperType: 'fullmock', year: { $ne: null } });
-    const papers = await Promise.all(years.sort((a,b) => b-a).map(async (year) => {
+    const papers = await Promise.all(years.sort((a, b) => b - a).map(async (year) => {
       const count = await Question.countDocuments({ paperType: 'fullmock', year });
       return { year, count };
     }));
