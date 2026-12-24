@@ -13,7 +13,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build"
+    "build": "REACT_APP_API_URL=$API_URL react-scripts build"
   },
   "proxy": "https://examquest-e7gp.onrender.com",
   "browserslist": {
