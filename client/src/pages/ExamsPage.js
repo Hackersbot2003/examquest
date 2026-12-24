@@ -32,14 +32,20 @@ export default function ExamsPage() {
           api.get('/api/exams/fullmock'),
           api.get('/api/exams/topicwise'),
         ]);
-        setFullmock(fm.data);
-        setTopicwise(tw.data);
-        if (tw.data.length > 0) setOpenSubjects({ [tw.data[0].subject]: true });
+        // Keep the UI resilient if a deployed API returns an error object or
+        // an older response shape instead of the expected arrays.
+        const fullmockPapers = Array.isArray(fm.data) ? fm.data : [];
+        const topicPapers = Array.isArray(tw.data)
+          ? tw.data.map(subject => ({ ...subject, topics: Array.isArray(subject?.topics) ? subject.topics : [] }))
+          : [];
+        setFullmock(fullmockPapers);
+        setTopicwise(topicPapers);
+        if (topicPapers.length > 0) setOpenSubjects({ [topicPapers[0].subject]: true });
 
         const allIds = [
-          ...fm.data.map(p => buildExamId('fullmock', null, null, p.year)),
-          ...tw.data.flatMap(s =>
-            s.topics.map(t => buildExamId('topicwise', s.subject, t.topic, null))
+          ...fullmockPapers.map(p => buildExamId('fullmock', null, null, p.year)),
+          ...topicPapers.flatMap(s =>
+            (Array.isArray(s.topics) ? s.topics : []).map(t => buildExamId('topicwise', s.subject, t.topic, null))
           ),
         ];
 

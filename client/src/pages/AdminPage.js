@@ -33,9 +33,9 @@ export default function AdminPage() {
         api.get('/api/exams/topicwise'),
         api.get('/api/upload/materials'),
       ]);
-      setFullmockPapers(fm.data);
-      setTopicPapers(tw.data);
-      setMaterials(mats.data.flat || []);
+      setFullmockPapers(Array.isArray(fm.data) ? fm.data : []);
+      setTopicPapers(Array.isArray(tw.data) ? tw.data : []);
+      setMaterials(Array.isArray(mats.data?.flat) ? mats.data.flat : []);
     } catch { toast.error('Failed to load data'); }
   };
 
@@ -50,8 +50,8 @@ export default function AdminPage() {
       setUploading(true);
       const text = await file.text();
       const json = JSON.parse(text);
-      const questions = Array.isArray(json) ? json : json.questions;
-      if (!questions) throw new Error('JSON must be array or {questions:[]}');
+      const questions = Array.isArray(json) ? json : json?.questions;
+      if (!Array.isArray(questions)) throw new Error('JSON must be an array or {"questions":[]}');
       const tagged = questions.map(q => ({ ...q, paperType: questionTab }));
       const res = await api.post('/api/questions/upload', { questions: tagged });
       toast.success(res.data.message);

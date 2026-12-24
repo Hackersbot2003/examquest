@@ -13,9 +13,12 @@ export default function StudyPage() {
   useEffect(() => {
     api.get('/api/upload/materials')
       .then(res => {
-        setData(res.data);
+        const grouped = res.data?.grouped && typeof res.data.grouped === 'object' && !Array.isArray(res.data.grouped)
+          ? res.data.grouped : {};
+        const flat = Array.isArray(res.data?.flat) ? res.data.flat : [];
+        setData({ grouped, flat });
         // Open first subject by default
-        const firstSub = Object.keys(res.data.grouped)[0];
+        const firstSub = Object.keys(grouped)[0];
         if (firstSub) setOpenSubjects({ [firstSub]: true });
       })
       .catch(() => toast.error('Failed to load study materials'))

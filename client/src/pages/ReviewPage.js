@@ -316,7 +316,7 @@ export default function ReviewPage() {
                   {/* MCQ options */}
                   {currentQ.type === 'MCQ' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
-                      {currentQ.options?.map((opt, i) => {
+                      {(Array.isArray(currentQ.options) ? currentQ.options : []).map((opt, i) => {
                         const letter = ['A', 'B', 'C', 'D'][i];
                         const isCorrectAns = letter === currentQ.correct?.toString().toUpperCase();
                         const isUserAns = letter === currentQ.userAnswer?.toString().toUpperCase();

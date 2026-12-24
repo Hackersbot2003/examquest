@@ -16,8 +16,13 @@ export default function DashboardPage() {
   useEffect(() => {
     api.get('/api/analytics/dashboard')
       .then(res => {
-        setData(res.data);
-        if (res.data.subjects?.length) setActiveSubject(res.data.subjects[0].subject);
+        const dashboard = res.data && typeof res.data === 'object' ? res.data : {};
+        dashboard.subjects = Array.isArray(dashboard.subjects)
+          ? dashboard.subjects.map(subject => ({ ...subject, topics: Array.isArray(subject?.topics) ? subject.topics : [] }))
+          : [];
+        dashboard.years = Array.isArray(dashboard.years) ? dashboard.years : [];
+        setData(dashboard);
+        if (dashboard.subjects.length) setActiveSubject(dashboard.subjects[0].subject);
       })
       .catch(() => {})
       .finally(() => setLoading(false));

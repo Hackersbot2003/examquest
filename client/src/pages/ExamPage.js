@@ -321,7 +321,7 @@ export default function ExamPage() {
             {/* MCQ Options */}
             {q.type === 'MCQ' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-                {q.options.map((opt, i) => {
+                {(Array.isArray(q.options) ? q.options : []).map((opt, i) => {
                   const letter = ['A', 'B', 'C', 'D'][i];
                   const selected = answered === letter;
                   return (
