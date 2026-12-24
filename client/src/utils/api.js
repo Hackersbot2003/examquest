@@ -2,17 +2,12 @@ import axios from 'axios';
 
 // Backend URL: set REACT_APP_API_URL in your host (Vercel/Netlify/etc.) or client/.env.
 // Falls back to your Render backend. For local backend use: http://localhost:5000
-const BASE_URL =
-  process.env.API_URL ;
+const BASE_URL = process.env.REACT_APP_API_URL || 'https://examquest-e7gp.onrender.com';
 
 const api = axios.create({
-<<<<<<< HEAD
-  baseURL: process.env.API_URL || 'http://localhost:5000',
-=======
   baseURL: BASE_URL,
   // Render free tier can take ~50s to wake up, so allow a long timeout
   timeout: 90000,
->>>>>>> 64c0debb45f375a08d8129420effa4e2d414568d
 });
 
 // Always attach the latest admin token from localStorage

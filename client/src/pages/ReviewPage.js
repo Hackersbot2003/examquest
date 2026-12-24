@@ -9,16 +9,11 @@ const AI_APIS = [
   {
     name: 'Groq',
     fn: async (question, correct, subject, topic) => {
-<<<<<<< HEAD
-      const KEY = process.env.GROQ_API_KEY;
-      if (!KEY) throw new Error('No Groq key');
-=======
       const GROQ_KEY = process.env.GROQ_API_KEY;
       if (!GROQ_KEY) throw new Error('No Groq key');
->>>>>>> 64c0debb45f375a08d8129420effa4e2d414568d
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${KEY}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${GROQ_KEY}` },
         body: JSON.stringify({ model: 'llama-3.1-8b-instant', max_tokens: 800, messages: [{ role: 'user', content: buildPrompt(question, correct, subject, topic) }] })
       });
       if (!res.ok) throw new Error(`Groq ${res.status}`);
@@ -28,18 +23,11 @@ const AI_APIS = [
   {
     name: 'Gemini',
     fn: async (question, correct, subject, topic) => {
-<<<<<<< HEAD
-      const KEY = process.env.GEMINI_API_KEY;
-      if (!KEY) throw new Error('No Gemini key');
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${KEY}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-=======
       const GEMINI_KEY = process.env.GEMINI_API_KEY;
       if (!GEMINI_KEY) throw new Error('No Gemini key');
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_KEY}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
->>>>>>> 64c0debb45f375a08d8129420effa4e2d414568d
         body: JSON.stringify({ contents: [{ parts: [{ text: buildPrompt(question, correct, subject, topic) }] }] })
       });
       if (!res.ok) throw new Error(`Gemini ${res.status}`);
@@ -49,16 +37,11 @@ const AI_APIS = [
   {
     name: 'OpenAI',
     fn: async (question, correct, subject, topic) => {
-<<<<<<< HEAD
-      const KEY = process.env.OPENAI_API_KEY;
-      if (!KEY) throw new Error('No OpenAI key');
-=======
       const OAI_KEY = process.env.OPENAI_API_KEY;
       if (!OAI_KEY) throw new Error('No OpenAI key');
->>>>>>> 64c0debb45f375a08d8129420effa4e2d414568d
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${KEY}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OAI_KEY}` },
         body: JSON.stringify({ model: 'gpt-4o-mini', max_tokens: 800, messages: [{ role: 'user', content: buildPrompt(question, correct, subject, topic) }] })
       });
       if (!res.ok) throw new Error(`OpenAI ${res.status}`);
